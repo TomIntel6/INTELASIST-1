@@ -519,8 +519,8 @@ const [form, setForm] = React.useState<NewReportForm>({
       }
     }
 
-    if ([form.brand, form.model, form.color].some(value => !/\p{L}/u.test(value))) {
-      setError('La marca, el modelo y el color deben incluir al menos una letra.')
+    if ([form.brand, form.color].some(value => !/\p{L}/u.test(value))) {
+      setError('La marca y el color deben incluir al menos una letra.')
       setSaving(false)
       return
     }
