@@ -17,6 +17,7 @@ import AppSidebar from './AppSidebar'
 import { Separator } from '@/components/ui/separator'
 import UpdateNotice from '@/components/UpdateNotice'
 import FailedAttemptsAlert from '@/components/FailedAttemptsAlert'
+import { ModeToggle } from '@/components/mode-toggle'
 
 export default function AppLayout() {
   const { user, updateCurrentUserProfile, updateCurrentUserAvatar } = useAuth()
@@ -82,6 +83,25 @@ export default function AppLayout() {
   React.useEffect(() => {
     const timer = window.setInterval(() => setCurrentDateTime(new Date()), 60_000)
     return () => window.clearInterval(timer)
+  }, [])
+
+  React.useEffect(() => {
+    const workspace = workspaceRef.current
+    if (!workspace) return
+
+    const handlePointerMove = (event: PointerEvent) => {
+      const target = (event.target as HTMLElement).closest<HTMLElement>(
+        '[data-slot="card"], .glass-panel, .floating-surface'
+      )
+      if (!target) return
+
+      const bounds = target.getBoundingClientRect()
+      target.style.setProperty('--mx', `${event.clientX - bounds.left}px`)
+      target.style.setProperty('--my', `${event.clientY - bounds.top}px`)
+    }
+
+    workspace.addEventListener('pointermove', handlePointerMove)
+    return () => workspace.removeEventListener('pointermove', handlePointerMove)
   }, [])
 
   const handleWorkspaceScroll = React.useCallback(() => {
@@ -227,6 +247,7 @@ export default function AppLayout() {
                   {currentDateTime.toLocaleTimeString('es-PA', { hour: '2-digit', minute: '2-digit' })}
                 </span>
               </div>
+              <ModeToggle />
               {canViewShifts ? (
                 <Button
                   variant="ghost"

@@ -66,8 +66,10 @@ export function ThemeProvider({
   ...props
 }: ThemeProviderProps) {
   const [theme, setThemeState] = React.useState<Theme>(() => {
-    // Forzar siempre el tema light
-    return "light"
+    const storedTheme = localStorage.getItem(storageKey)
+    return storedTheme === "dark" || storedTheme === "light" || storedTheme === "system"
+      ? storedTheme
+      : defaultTheme
   })
 
   const setTheme = React.useCallback(

@@ -145,7 +145,7 @@ export default function Login() {
     'h-11 border-slate-700 bg-slate-900/80 pl-10 text-slate-100 placeholder:text-slate-500 focus-visible:border-cyan-400 focus-visible:ring-cyan-500/20'
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-slate-950 text-slate-100">
+    <div className="intel-login-shell relative min-h-screen overflow-hidden bg-slate-950 text-slate-100">
       {/* Fondo decorativo */}
       <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-900 to-cyan-950">
         <div className="absolute left-1/4 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-cyan-500/20 blur-3xl" />
@@ -203,7 +203,7 @@ export default function Login() {
 
         {/* ── Tarjeta de acceso ── */}
         <div className="mx-auto w-full max-w-md">
-          <div className="rounded-[2rem] bg-slate-950/95 p-8 shadow-[0_20px_80px_-30px_rgba(0,0,0,0.6)] ring-1 ring-white/10 backdrop-blur-sm sm:p-10">
+          <div className="intel-login-card rounded-[2rem] p-8 sm:p-10">
             {/* Cabecera compacta (visible siempre, refuerza marca en móvil) */}
             <div className="mb-8 text-center">
               <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl bg-slate-900/80 shadow-sm ring-1 ring-cyan-500/20 lg:hidden">
