@@ -427,8 +427,8 @@ export default function Dashboard() {
   ]
 
   return (
-    <div className="p-6">
-      <div className="floating-surface relative min-h-[calc(100vh-5rem)] overflow-hidden rounded-[2rem] border border-border/60 bg-card/95 p-6 shadow-[0_30px_90px_-46px_rgba(15,23,42,0.45)] backdrop-blur-md md:p-8">
+    <div className="intel-dashboard p-6">
+      <div className="floating-surface intel-dashboard-shell relative min-h-[calc(100vh-5rem)] overflow-hidden rounded-[2rem] border border-border/60 bg-card/95 p-6 shadow-[0_30px_90px_-46px_rgba(15,23,42,0.45)] backdrop-blur-md md:p-8">
         <span className="brand-gradient-bg pointer-events-none absolute inset-x-0 top-0 h-1 opacity-80" aria-hidden="true" />
         <div className="space-y-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

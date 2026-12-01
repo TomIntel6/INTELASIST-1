@@ -390,7 +390,7 @@ export default function AppSidebar() {
   return (
     <Sidebar
       collapsible="icon"
-      className="border-r border-sidebar-border bg-sidebar shadow-[0_0_0_1px_rgba(15,23,42,0.05),16px_0_60px_-30px_rgba(0,0,0,0.55)]"
+      className="intel-sidebar border-r border-sidebar-border bg-sidebar shadow-[0_0_0_1px_rgba(15,23,42,0.05),16px_0_60px_-30px_rgba(0,0,0,0.55)]"
     >
       <SidebarHeader className="px-4 py-5">
         <button

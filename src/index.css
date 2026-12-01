@@ -797,6 +797,82 @@
   ============================================================
 */
 @layer components {
+  [data-slot="sidebar"].intel-sidebar {
+    background:
+      linear-gradient(180deg, rgba(8,13,30,0.96), rgba(3,5,12,0.98));
+    border-right: 1px solid rgba(255,255,255,0.12);
+    backdrop-filter: blur(26px) saturate(180%);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    box-shadow:
+      14px 0 42px rgba(0,0,0,0.38),
+      inset -1px 0 0 rgba(255,255,255,0.04);
+  }
+
+  [data-slot="sidebar"].intel-sidebar [data-slot="sidebar-menu-button"][data-active="true"] {
+    background:
+      linear-gradient(135deg, rgba(47,107,255,0.58), rgba(47,107,255,0.18));
+    border: 1px solid rgba(94,162,255,0.48);
+    box-shadow:
+      0 8px 24px rgba(47,107,255,0.35),
+      inset 0 1px 0 rgba(255,255,255,0.16);
+  }
+
+  [data-slot="sidebar"].intel-sidebar [data-slot="sidebar-menu-button"]:hover {
+    transform: translateX(3px);
+  }
+
+  .intel-sidebar [data-slot="sidebar-footer"] {
+    border-top: 1px solid rgba(255,255,255,0.10);
+    background: rgba(255,255,255,0.025);
+  }
+
+  .intel-dashboard-shell {
+    position: relative;
+    background:
+      color-mix(in srgb, var(--card) 94%, transparent);
+  }
+
+  .intel-dashboard-shell::before {
+    content: "";
+    position: absolute;
+    width: 560px;
+    height: 560px;
+    right: -260px;
+    top: -260px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: rgba(47,107,255,0.20);
+    filter: blur(110px);
+    opacity: 0.72;
+    animation: intel-orb-float 18s ease-in-out infinite;
+  }
+
+  .intel-dashboard-shell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background-image:
+      linear-gradient(rgba(120,160,255,0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120,160,255,0.055) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(circle at 50% 38%, #000, transparent 76%);
+  }
+
+  .intel-dashboard-shell > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .intel-dashboard [data-slot="card"] {
+    background:
+      color-mix(in srgb, var(--card) 76%, transparent);
+    border: 1px solid color-mix(in srgb, var(--border) 72%, rgba(94,162,255,0.28));
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+  }
+
   @keyframes intel-route-enter {
     0% {
       opacity: 0;
@@ -929,6 +1005,26 @@
     box-shadow:
       0 24px 60px rgba(0,0,0,0.55),
       inset 0 1px 0 rgba(255,255,255,0.10);
+  }
+
+  .intel-login-logo {
+    color: #fff;
+    background: linear-gradient(135deg, #2f6bff, #0b1f66);
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow:
+      0 8px 28px rgba(47,107,255,0.55),
+      inset 0 1px 0 rgba(255,255,255,0.38);
+  }
+
+  .intel-login-input {
+    border-radius: 14px;
+    transition: border-color 220ms ease, background-color 220ms ease, box-shadow 220ms ease;
+  }
+
+  .intel-login-input:focus-visible {
+    border-color: #5ea2ff;
+    background: rgba(255,255,255,0.09);
+    box-shadow: 0 0 0 4px rgba(47,107,255,0.18);
   }
 
   .intel-login-card::before {

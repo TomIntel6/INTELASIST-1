@@ -142,16 +142,15 @@ export default function Login() {
   }
 
   const inputClass =
-    'h-11 border-slate-700 bg-slate-900/80 pl-10 text-slate-100 placeholder:text-slate-500 focus-visible:border-cyan-400 focus-visible:ring-cyan-500/20'
+    'intel-login-input h-11 border-white/10 bg-white/[0.055] pl-10 text-slate-100 placeholder:text-slate-500'
 
   return (
     <div className="intel-login-shell relative min-h-screen overflow-hidden bg-slate-950 text-slate-100">
       {/* Fondo decorativo */}
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-900 to-cyan-950">
-        <div className="absolute left-1/4 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-cyan-500/20 blur-3xl" />
-        <div className="absolute right-10 top-24 h-56 w-56 rounded-full bg-violet-500/15 blur-3xl" />
-        <div className="absolute bottom-10 left-10 h-64 w-64 rounded-full bg-slate-200/10 blur-3xl" />
-        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.12),transparent_20%),radial-gradient(circle_at_bottom_right,rgba(139,92,246,0.1),transparent_25%)]" />
+      <div className="absolute inset-0 bg-gradient-to-br from-[#04060c] via-[#08101f] to-[#07132a]">
+        <div className="absolute left-1/4 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-[#1d4fff]/25 blur-3xl" />
+        <div className="absolute right-10 top-24 h-56 w-56 rounded-full bg-[#0b2a8a]/35 blur-3xl" />
+        <div className="absolute bottom-10 left-10 h-64 w-64 rounded-full bg-[#3b82f6]/20 blur-3xl" />
       </div>
 
       <div className="relative mx-auto grid min-h-screen w-full max-w-6xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
@@ -159,11 +158,11 @@ export default function Login() {
         <section className="hidden flex-col justify-between lg:flex">
           <div>
             <div className="flex items-center gap-3">
-              <div className="flex size-12 items-center justify-center rounded-2xl bg-slate-900/80 ring-1 ring-cyan-500/20">
+              <div className="intel-login-logo flex size-12 items-center justify-center rounded-2xl">
                 <img src="/intelasist.png" alt="Logo INTELASIST" className="size-8 object-contain" />
               </div>
               <div className="leading-tight">
-                <span className="block text-sm font-semibold uppercase tracking-[0.25em] text-cyan-300">
+                <span className="block text-sm font-semibold uppercase tracking-[0.25em] text-[#a9ccff]">
                   INTELASIST
                 </span>
                 <span className="block text-[11px] tracking-wide text-slate-400">
@@ -183,7 +182,7 @@ export default function Login() {
             <ul className="mt-10 space-y-5">
               {FEATURES.map((feature) => (
                 <li key={feature.title} className="flex items-start gap-3">
-                  <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/5 text-cyan-300 ring-1 ring-white/10">
+                  <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/5 text-[#5ea2ff] ring-1 ring-white/10">
                     <feature.icon className="size-5" />
                   </span>
                   <div>
@@ -206,10 +205,10 @@ export default function Login() {
           <div className="intel-login-card rounded-[2rem] p-8 sm:p-10">
             {/* Cabecera compacta (visible siempre, refuerza marca en móvil) */}
             <div className="mb-8 text-center">
-              <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl bg-slate-900/80 shadow-sm ring-1 ring-cyan-500/20 lg:hidden">
+              <div className="intel-login-logo mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl lg:hidden">
                 <img src="/intelasist.png" alt="Logo INTELASIST" className="h-14 w-14 object-contain" />
               </div>
-              <p className="text-sm uppercase tracking-[0.25em] text-cyan-300 lg:hidden">INTELASIST</p>
+              <p className="text-sm uppercase tracking-[0.25em] text-[#a9ccff] lg:hidden">INTELASIST</p>
               <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white lg:mt-0">
                 {needsPasswordChange ? 'Crea tu contraseña' : 'Iniciar sesión'}
               </h1>
@@ -282,7 +281,7 @@ export default function Login() {
                   type="submit"
                   disabled={updatingPassword}
                   size="lg"
-                  className="w-full bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/20 transition duration-300 ease-out hover:-translate-y-0.5 hover:bg-cyan-400 active:translate-y-0"
+                  className="w-full border border-white/25 bg-gradient-to-r from-[#2f6bff] to-[#1d4ed8] text-white shadow-lg shadow-[#2f6bff]/30 transition duration-300 ease-out hover:-translate-y-0.5 hover:from-[#4d82ff] hover:to-[#2f6bff]"
                 >
                   {updatingPassword ? <Spinner className="size-4" /> : 'Guardar contraseña'}
                 </Button>
@@ -350,7 +349,7 @@ export default function Login() {
                   type="submit"
                   disabled={loading}
                   size="lg"
-                  className="w-full bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/20 transition duration-300 ease-out hover:-translate-y-0.5 hover:bg-cyan-400 active:translate-y-0"
+                  className="w-full border border-white/25 bg-gradient-to-r from-[#2f6bff] to-[#1d4ed8] text-white shadow-lg shadow-[#2f6bff]/30 transition duration-300 ease-out hover:-translate-y-0.5 hover:from-[#4d82ff] hover:to-[#2f6bff]"
                 >
                   {loading ? <Spinner className="size-4" /> : 'Entrar'}
                 </Button>
