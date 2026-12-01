@@ -259,7 +259,20 @@ app.use(cors(corsOptions))
 // Serve static files from dist folder for the React frontend (MUST BE BEFORE API ROUTES)
 const distPath = join(__dirname, 'dist')
 console.log(`[EXPRESS] Serving static files from: ${distPath}`)
-app.use(express.static(distPath))
+app.use('/assets', express.static(join(distPath, 'assets'), {
+  immutable: true,
+  maxAge: '1y'
+}))
+app.use(express.static(distPath, {
+  index: false,
+  setHeaders(res, filePath) {
+    if (extname(filePath).toLowerCase() === '.html') {
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate')
+      res.setHeader('Pragma', 'no-cache')
+      res.setHeader('Expires', '0')
+    }
+  }
+}))
 
 // Authentication middleware: only accept bearer JWT tokens for req.user
 const authRoutes = express.Router()
