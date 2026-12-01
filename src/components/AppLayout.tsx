@@ -184,9 +184,9 @@ export default function AppLayout() {
   }
 
   return (
-    <SidebarProvider>
+    <SidebarProvider className="app-shell">
       <AppSidebar />
-      <SidebarInset>
+      <SidebarInset className="app-shell-inset">
         <header className="app-header sticky top-0 z-30 flex h-[72px] shrink-0 items-center gap-3 px-4 sm:px-6">
           <SidebarTrigger className="-ml-1" />
           <Separator orientation="vertical" className="h-5" />
@@ -488,7 +488,7 @@ export default function AppLayout() {
         <main
           ref={workspaceRef}
           onScroll={handleWorkspaceScroll}
-          className="app-workspace min-h-0 min-w-0 flex-1 overflow-auto"
+          className="app-workspace min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto"
         >
           {permissionsError ? (
             <div
