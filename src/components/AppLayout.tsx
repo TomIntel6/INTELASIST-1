@@ -196,14 +196,20 @@ export default function AppLayout() {
                 IA
               </span>
               <div className="min-w-0 leading-tight">
-                <p className="app-greeting-name">{getHeaderGreeting()}, {displayName}</p>
+                <p className="app-greeting-name">
+                  {location.pathname === '/dashboard'
+                    ? 'Dashboard'
+                    : `${getHeaderGreeting()}, ${displayName}`}
+                </p>
                 <p className="app-greeting-date mt-1 hidden sm:block">
-                  {currentDateTime.toLocaleDateString('es-PA', {
-                    weekday: 'long',
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })}
+                  {location.pathname === '/dashboard'
+                    ? 'Resumen general de operaciones'
+                    : currentDateTime.toLocaleDateString('es-PA', {
+                        weekday: 'long',
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                      })}
                 </p>
               </div>
             </div>

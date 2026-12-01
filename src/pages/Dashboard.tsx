@@ -426,35 +426,21 @@ export default function Dashboard() {
     { name: 'Informativo', value: totalInformativo, color: '#0ea5e9' },
   ]
 
+  const recentReports = React.useMemo(
+    () =>
+      [...reports]
+        .filter(report => hasValidReportMeta(report))
+        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+        .slice(0, 5),
+    [reports]
+  )
+
   return (
     <div className="intel-dashboard p-6">
       <div className="floating-surface intel-dashboard-shell relative min-h-[calc(100vh-5rem)] overflow-hidden rounded-[2rem] border border-border/60 bg-card/95 p-6 shadow-[0_30px_90px_-46px_rgba(15,23,42,0.45)] backdrop-blur-md md:p-8">
         <span className="brand-gradient-bg pointer-events-none absolute inset-x-0 top-0 h-1 opacity-80" aria-hidden="true" />
         <div className="space-y-6">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <p className="mb-1.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                <span className="brand-gradient-bg size-1.5 rounded-full" aria-hidden="true" />
-                Panel de control
-              </p>
-              <h1 className="text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
-                Bienvenido, <span className={getNameColorClasses(displayName)}>{displayName.split(' ')[0]}</span>
-              </h1>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Hoy, {currentDay.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-              </p>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                {userRoles.map(role => (
-                  <Badge key={role} className={`text-[12px] font-semibold px-1.5 py-0.5 ${getRoleColorClasses(role, displayName)}`}>
-                    {role.toUpperCase()}
-                  </Badge>
-                ))}
-                <Badge variant="secondary" className="text-xs">
-                  {user?.email ?? 'Usuario'}
-                </Badge>
-              </div>
-            </div>
-
+          <div className="flex flex-col items-end gap-4 lg:flex-row lg:justify-end">
             <div className="flex items-center gap-3">
               {hasPermission(PERMISSIONS.REPORTS.EXPORT as any) && (
                 <Button
@@ -509,9 +495,9 @@ export default function Dashboard() {
                     <AreaChart data={chartSeries} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                       <defs>
                         <linearGradient id="reportsAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#6366f1" stopOpacity="0.42" />
-                          <stop offset="55%" stopColor="#8b5cf6" stopOpacity="0.18" />
-                          <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.03" />
+                          <stop offset="0%" stopColor="#2f6bff" stopOpacity="0.42" />
+                          <stop offset="55%" stopColor="#5ea2ff" stopOpacity="0.18" />
+                          <stop offset="100%" stopColor="#5ea2ff" stopOpacity="0.03" />
                         </linearGradient>
                       </defs>
                       <CartesianGrid vertical={false} stroke="rgba(148,163,184,0.18)" strokeDasharray="4 4" />
@@ -530,7 +516,7 @@ export default function Dashboard() {
                         width={28}
                       />
                       <Tooltip
-                        cursor={{ stroke: '#6366f1', strokeWidth: 1, strokeDasharray: '4 4' }}
+                        cursor={{ stroke: '#2f6bff', strokeWidth: 1, strokeDasharray: '4 4' }}
                         contentStyle={{
                           borderRadius: 16,
                           border: '1px solid rgba(148,163,184,0.28)',
@@ -543,7 +529,7 @@ export default function Dashboard() {
                       <Area
                         type="monotone"
                         dataKey="reports"
-                        stroke="#6366f1"
+                        stroke="#2f6bff"
                         strokeWidth={3}
                         fill="url(#reportsAreaGradient)"
                         fillOpacity={1}
@@ -619,6 +605,53 @@ export default function Dashboard() {
               </CardContent>
             </Card>
           </div>
+
+          <Card className="dashboard-soft-surface intel-recent-card overflow-hidden rounded-[1.6rem] border border-border/60 bg-card/70">
+            <CardHeader className="px-5 pb-3 pt-5">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <CardTitle className="text-lg font-semibold">Actividad reciente</CardTitle>
+                  <CardDescription>Últimos informes registrados</CardDescription>
+                </div>
+                <span className="text-xs text-muted-foreground">{recentReports.length} informes</span>
+              </div>
+            </CardHeader>
+            <CardContent className="px-5 pb-5">
+              <div className="overflow-x-auto">
+                <table className="intel-recent-table w-full border-collapse text-sm">
+                  <thead>
+                    <tr>
+                      <th>Caso</th>
+                      <th>Cliente</th>
+                      <th>Servicio</th>
+                      <th>Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recentReports.map(report => (
+                      <tr key={report.id}>
+                        <td><b className="text-primary">#{report.id.slice(0, 8).toUpperCase()}</b></td>
+                        <td>{report.insured_name || 'Sin nombre'}</td>
+                        <td>{report.service_type || report.report_category}</td>
+                        <td>
+                          <span className={`intel-status ${report.status === 'Caso Finalizado' ? 'is-ok' : report.status === 'Seguimiento de caso' ? 'is-warn' : 'is-blue'}`}>
+                            {report.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                    {recentReports.length === 0 ? (
+                      <tr>
+                        <td colSpan={4} className="py-8 text-center text-muted-foreground">
+                          No hay actividad reciente.
+                        </td>
+                      </tr>
+                    ) : null}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
 
         </div>
       </div>
