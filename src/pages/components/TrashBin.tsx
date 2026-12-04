@@ -173,16 +173,16 @@ export default function TrashBin() {
                         <p className="text-xs text-slate-500">{item.reason}</p>
                       )}
                     </div>
-                    <p className="font-medium text-slate-900">
+                    <p className="font-medium text-foreground">
                       Informe: {item.originalData?.plate || item.reportId}
                     </p>
-                    <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-slate-600">
+                    <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
                       <div>
-                        <p className="font-medium text-slate-700">Propietario original:</p>
+                        <p className="font-medium text-foreground">Propietario original:</p>
                         <p>{item.originalData?.created_by_name || 'N/A'}</p>
                       </div>
                       <div>
-                        <p className="font-medium text-slate-700">Eliminado por:</p>
+                        <p className="font-medium text-foreground">Eliminado por:</p>
                         <p>{item.deletedByName || item.deletedByEmail || 'Sistema'}</p>
                       </div>
                       <div>

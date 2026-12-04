@@ -133,8 +133,8 @@
   --accent-foreground: #e0ecff;
   --destructive: #B23E3E;
   --destructive-foreground: #FFFFFF;
-  --border: rgba(166,190,255,0.16);
-  --input: #0b1020;
+  --border: #35435c;
+  --input: #17243a;
   --ring: #5ea2ff;
   --chart-1: #3380f5;
   --chart-2: #06c3b0;
@@ -153,6 +153,7 @@
   --brand-2: #1f63e6;
   --brand-3: #06c3b0;
   --brand-gradient: linear-gradient(120deg, var(--brand-2) 0%, var(--brand-1) 56%, var(--brand-3) 100%);
+  color-scheme: dark;
 }
 
 @layer base {

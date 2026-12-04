@@ -42,14 +42,14 @@ const UserModuleCard = React.memo(function UserModuleCard({
   return (
     <Card>
       <div
-        className="flex items-center justify-between p-4 cursor-pointer hover:bg-slate-50"
+        className="flex items-center justify-between p-4 cursor-pointer hover:bg-accent/70"
         onClick={onToggleExpand}
       >
         <div className="flex-1">
           <div className="flex items-center gap-3">
             <div>
-              <p className="font-medium text-slate-900">{user.userName || user.email}</p>
-              <p className="text-sm text-slate-600">{user.email}</p>
+              <p className="font-medium text-foreground">{user.userName || user.email}</p>
+              <p className="text-sm text-muted-foreground">{user.email}</p>
             </div>
           </div>
         </div>

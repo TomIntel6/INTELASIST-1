@@ -90,21 +90,21 @@ export default function ActivityTimeline() {
           ) : (
             <div className="space-y-4">
               {events.map((event, idx) => (
-                <div key={event.id} className="flex gap-4 pb-4 border-b border-slate-200 last:border-0">
+                <div key={event.id} className="flex gap-4 pb-4 border-b border-border last:border-0">
                   <div className="flex flex-col items-center gap-2 pt-1">
                     {getStatusIcon(event.status)}
-                    {idx !== events.length - 1 && <div className="w-0.5 h-8 bg-slate-200" />}
+                    {idx !== events.length - 1 && <div className="w-0.5 h-8 bg-border" />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="font-medium text-sm text-slate-900">
+                          <span className="font-medium text-sm text-foreground">
                             {AUDIT_ACTION_LABELS[event.action] || event.action}
                           </span>
                           {getStatusBadge(event.status)}
                         </div>
-                        <div className="flex items-center gap-4 text-xs text-slate-600">
+                        <div className="flex items-center gap-4 text-xs text-muted-foreground">
                           <span className="flex items-center gap-1">
                             <User className="size-3" />
                             {event.user_name || 'Usuario desconocido'}
