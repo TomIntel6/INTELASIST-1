@@ -651,12 +651,17 @@ export default function ReportDetail() {
             </CardHeader>
             <CardContent className="space-y-2 px-4 pb-4 pt-0">
               {observation.reason ? (
-                <div className="inline-flex items-center rounded-md bg-muted px-2 py-1 text-[10px] font-medium text-muted-foreground">
-                  Motivo: {observation.reason}
+                <div className="rounded-lg border-2 border-slate-900 bg-slate-950 px-4 py-3 text-white shadow-sm">
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-300">
+                    Motivo seleccionado
+                  </p>
+                  <p className="mt-1 text-lg font-bold leading-tight text-white">
+                    {observation.reason}
+                  </p>
                 </div>
               ) : null}
 
-              <p className="whitespace-pre-line text-sm leading-relaxed text-foreground">
+              <p className="whitespace-pre-line text-base leading-relaxed text-foreground">
                 {observation.text || 'Sin observación adicional.'}
               </p>
 

@@ -975,9 +975,9 @@ const [form, setForm] = React.useState<NewReportForm>({
             )}
             {!isMedicalReport && (form.status === 'Validacion' || form.status === 'Informativo') && (
               <div className="space-y-1.5">
-                <Label>Motivo</Label>
+                <Label className="text-sm font-bold uppercase tracking-wide text-foreground">Motivo seleccionado</Label>
                 <Select value={form.motivo} onValueChange={v => set('motivo', v)}>
-                  <SelectTrigger className="bg-muted/50 border-border/70">
+                  <SelectTrigger className="h-12 border-2 border-primary/70 bg-background text-base font-bold text-foreground">
                     <SelectValue placeholder="Seleccionar motivo" />
                   </SelectTrigger>
                   <SelectContent>

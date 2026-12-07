@@ -375,13 +375,13 @@ export async function downloadReportPdf(report: Report) {
   const addTextSection = (title: string, text: string, reason?: string) => {
     addSectionHeading(title)
     pdf.setFont('helvetica', 'normal')
-    pdf.setFontSize(9)
+    pdf.setFontSize(10)
     const textLines = pdf.splitTextToSize(printableValue(text), contentWidth - 10) as string[]
     const reasonLines = reason
-      ? pdf.splitTextToSize(`Motivo: ${reason}`, contentWidth - 10) as string[]
+      ? pdf.splitTextToSize(reason.toLocaleUpperCase('es-PA'), contentWidth - 20) as string[]
       : []
     const maxCardHeight = bodyBottom - bodyTop - 18
-    const reasonHeight = reasonLines.length ? reasonLines.length * 4 + 3 : 0
+    const reasonHeight = reasonLines.length ? reasonLines.length * 6 + 11 : 0
     const maxTextLines = Math.max(1, Math.floor((maxCardHeight - reasonHeight - 12) / lineHeight))
     const chunks: string[][] = []
     for (let index = 0; index < textLines.length; index += maxTextLines) {
@@ -402,14 +402,22 @@ export async function downloadReportPdf(report: Report) {
       pdf.roundedRect(margin, y, contentWidth, cardHeight, 1.8, 1.8, 'FD')
       let textY = y + 6
       if (showReason) {
+        const reasonBoxHeight = reasonHeight - 3
+        pdf.setFillColor(...COLORS.navy)
+        pdf.setDrawColor(...COLORS.navy)
+        pdf.roundedRect(margin + 4, y + 4, contentWidth - 8, reasonBoxHeight, 1.5, 1.5, 'FD')
         pdf.setFont('helvetica', 'bold')
-        pdf.setFontSize(8)
-        pdf.setTextColor(...COLORS.muted)
-        pdf.text(reasonLines, margin + 5, textY)
+        pdf.setFontSize(7)
+        pdf.setTextColor(191, 219, 254)
+        pdf.text('MOTIVO SELECCIONADO', margin + 8, y + 8)
+        pdf.setFont('helvetica', 'bold')
+        pdf.setFontSize(12)
+        pdf.setTextColor(...COLORS.white)
+        pdf.text(reasonLines, margin + 8, y + 14)
         textY += reasonHeight
       }
       pdf.setFont('helvetica', 'normal')
-      pdf.setFontSize(9)
+      pdf.setFontSize(10)
       pdf.setTextColor(...COLORS.text)
       pdf.text(lines, margin + 5, textY)
       y += cardHeight + 4
