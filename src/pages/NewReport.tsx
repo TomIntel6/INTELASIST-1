@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/select'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Spinner } from '@/components/ui/spinner'
-import { SERVICE_TYPES, REPORT_STATUSES, MONTHS, REPORT_CATEGORIES, MEDICAL_DOCUMENT_TYPES, AMBULANCE_TYPES, type AmbulanceType, type ReportCategory, type ReportStatus, type Report, createReport, updateReport, loadReportWithUpdates, uploadEvidenceFile } from '@/lib/supabase'
+import { SERVICE_TYPES, REPORT_STATUSES, MONTHS, REPORT_CATEGORIES, MEDICAL_DOCUMENT_TYPES, AMBULANCE_TYPES, type AmbulanceType, type ReportCategory, type ReportStatus, type Report, createReport, updateReport, loadReportWithUpdates, uploadEvidenceFile, isVideoEvidence } from '@/lib/supabase'
 import { getAuthHeaders, useAuth } from '@/lib/auth'
 import { usePermissions } from '@/lib/permissions-context'
 import { AuditService } from '@/lib/audit-service'
@@ -180,6 +180,12 @@ const [form, setForm] = React.useState<NewReportForm>({
   const [evidenceItems, setEvidenceItems] = React.useState<EvidenceItem[]>([])
   const fileInputRef = React.useRef<HTMLInputElement | null>(null)
   const pasteTextareaRef = React.useRef<HTMLTextAreaElement | null>(null)
+  const evidencePreviewUrlsRef = React.useRef(new Set<string>())
+
+  React.useEffect(() => () => {
+    evidencePreviewUrlsRef.current.forEach(preview => URL.revokeObjectURL(preview))
+    evidencePreviewUrlsRef.current.clear()
+  }, [])
 
   const buildFailedAttemptPayload = React.useCallback((currentForm: NewReportForm, displayName: string) => {
     const summary = buildIncompleteReportSummary(currentForm as Record<string, unknown>)
@@ -197,43 +203,78 @@ const [form, setForm] = React.useState<NewReportForm>({
     }
   }, [user])
 
-  const setClipboardImage = (blob: Blob) => {
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      const preview = e.target?.result as string
-      const extension = blob.type ? `.${blob.type.split('/')[1] ?? 'png'}` : '.png'
-      const clipboardFile = new File([blob], `clipboard-${Date.now()}${extension}`, { type: blob.type || 'image/png' })
-      setEvidenceItems(prev => [...prev, { file: clipboardFile, preview }])
-      setError(null)
+  const getEvidenceFileError = (file: File, fallbackMimeType = '') => {
+    const mimeType = file.type || fallbackMimeType
+    const isImage = mimeType.startsWith('image/')
+    const isVideo = mimeType.startsWith('video/') || isVideoEvidence(file.name)
+    if (!isImage && !isVideo) {
+      return `El archivo ${file.name} no es una imagen o video válido.`
     }
-    reader.onerror = () => {
-      setError('No se pudo leer la imagen del portapapeles.')
+
+    const maxSize = isVideo ? 50 * 1024 * 1024 : 5 * 1024 * 1024
+    if (file.size > maxSize) {
+      return isVideo
+        ? `El video ${file.name} no debe superar 50 MB.`
+        : `La imagen ${file.name} no debe superar 5 MB.`
     }
-    reader.readAsDataURL(blob)
+
+    return null
   }
 
-  const handleClipboardPaste = (clipboardEvent: ClipboardEvent | React.ClipboardEvent) => {
-    const clipboardData = (clipboardEvent as ClipboardEvent).clipboardData ?? (clipboardEvent as React.ClipboardEvent).clipboardData
-    if (!clipboardData) return
-
-    const imageItem = Array.from(clipboardData.items || []).find(item => item.type.startsWith('image/'))
-    if (imageItem) {
-      const blob = imageItem.getAsFile()
-      if (blob) {
-        setClipboardImage(blob)
-        return
-      }
+  const addEvidenceFile = (file: File, fallbackMimeType = '') => {
+    const fileError = getEvidenceFileError(file, fallbackMimeType)
+    if (fileError) {
+      setError(fileError)
+      return
     }
 
-    const text = clipboardData.getData('text')?.trim()
-    if (text) {
-      try {
-        new URL(text)
-        setEvidenceItems(prev => [...prev, { file: new File([], `clipboard-url-${Date.now()}.png`), preview: text }])
-        setError(null)
-      } catch {
-        setError('Por favor pega una imagen desde el portapapeles.')
+    const mimeType = file.type || fallbackMimeType
+    const isVideo = mimeType.startsWith('video/') || isVideoEvidence(file.name)
+    let evidenceFile = file
+    if (isVideo && (!isVideoEvidence(file.name) || !file.type)) {
+      const extension = ({
+        'video/mp4': 'mp4',
+        'video/quicktime': 'mov',
+        'video/x-m4v': 'm4v',
+        'video/webm': 'webm',
+        'video/ogg': 'ogv',
+        'video/mpeg': 'mpeg',
+        'video/3gpp': '3gp',
+      } as Record<string, string>)[mimeType] ?? 'mp4'
+      evidenceFile = new File([file], `clipboard-${Date.now()}.${extension}`, { type: mimeType || 'video/mp4' })
+    } else if (!file.type) {
+      evidenceFile = new File([file], file.name || `clipboard-${Date.now()}.png`, { type: mimeType || 'image/png' })
+    }
+
+    const preview = URL.createObjectURL(evidenceFile)
+    evidencePreviewUrlsRef.current.add(preview)
+    setEvidenceItems(prev => [...prev, { file: evidenceFile, preview }])
+    setError(null)
+  }
+
+  const handleClipboardPaste = (clipboardEvent: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const clipboardData = clipboardEvent.clipboardData
+    const mediaItem = Array.from(clipboardData.items).find(item =>
+      item.type.startsWith('image/') || item.type.startsWith('video/'))
+
+    if (mediaItem) {
+      clipboardEvent.preventDefault()
+      if (!canUploadEvidence) {
+        setError('No tienes permisos para subir evidencias.')
+        return
       }
+
+      const file = mediaItem.getAsFile()
+      if (file) {
+        addEvidenceFile(file, mediaItem.type)
+      } else {
+        setError('No se pudo leer el archivo multimedia del portapapeles.')
+      }
+      return
+    }
+
+    if (clipboardData.getData('text').trim()) {
+      setError('Pega un archivo de imagen o video desde el portapapeles.')
     }
   }
 
@@ -439,41 +480,27 @@ const [form, setForm] = React.useState<NewReportForm>({
     const files = event.target.files ? Array.from(event.target.files) : []
     if (files.length === 0) return
 
-    const acceptedFiles: EvidenceItem[] = []
     const errors: string[] = []
 
     files.forEach((file) => {
-      if (!file.type.startsWith('image/')) {
-        errors.push(`El archivo ${file.name} no es una imagen válida.`)
-        return
+      const fileError = getEvidenceFileError(file)
+      if (fileError) {
+        errors.push(fileError)
+      } else {
+        addEvidenceFile(file)
       }
-
-      if (file.size > 5 * 1024 * 1024) {
-        errors.push(`La imagen ${file.name} no debe superar 5MB.`)
-        return
-      }
-
-      acceptedFiles.push({ file, preview: '' })
     })
 
-    if (errors.length > 0) {
-      setError(errors.join(' '))
-    }
-
-    if (acceptedFiles.length > 0) {
-      acceptedFiles.forEach((item, index) => {
-        const reader = new FileReader()
-        reader.onload = (e) => {
-          const preview = e.target?.result as string
-          setEvidenceItems(prev => [...prev, { file: item.file, preview }])
-        }
-        reader.readAsDataURL(item.file)
-      })
-      setError(null)
-    }
+    setError(errors.length > 0 ? errors.join(' ') : null)
+    event.currentTarget.value = ''
   }
 
   const removeEvidence = (index: number) => {
+    const item = evidenceItems[index]
+    if (item) {
+      URL.revokeObjectURL(item.preview)
+      evidencePreviewUrlsRef.current.delete(item.preview)
+    }
     setEvidenceItems(prev => prev.filter((_, idx) => idx !== index))
     if (fileInputRef.current) {
       fileInputRef.current.value = ''
@@ -1009,8 +1036,8 @@ const [form, setForm] = React.useState<NewReportForm>({
                 <ImageIcon className="size-5" />
               </span>
               <div>
-                <CardTitle className="text-sm font-semibold">Evidencia (Imágenes)</CardTitle>
-                <CardDescription className="text-xs">Adjunta capturas o fotos. Puedes pegarlas o seleccionarlas.</CardDescription>
+                <CardTitle className="text-sm font-semibold">Evidencias (Imágenes y videos)</CardTitle>
+                <CardDescription className="text-xs">Adjunta fotos o videos. Puedes pegarlos o seleccionarlos.</CardDescription>
               </div>
             </div>
           </CardHeader>
@@ -1019,7 +1046,7 @@ const [form, setForm] = React.useState<NewReportForm>({
               <textarea
                 ref={pasteTextareaRef}
                 onPaste={handleClipboardPaste}
-                placeholder="Pega tus imágenes aquí (Ctrl+V)"
+                placeholder="Pega una imagen o video aquí (Ctrl+V)"
                 className="w-full min-h-[64px] p-2 border border-border rounded-xl bg-muted/40 text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-ring"
               />
               <div className="flex gap-2 items-center flex-wrap">
@@ -1030,9 +1057,9 @@ const [form, setForm] = React.useState<NewReportForm>({
                   onClick={() => canUploadEvidence ? fileInputRef.current?.click() : undefined}
                   disabled={!canUploadEvidence}
                 >
-                  <Upload className="size-4 mr-1" /> Agregar imágenes
+                  <Upload className="size-4 mr-1" /> Agregar imágenes o videos
                 </Button>
-                <span className="text-xs text-muted-foreground">Puedes seleccionar varias imágenes.</span>
+                <span className="text-xs text-muted-foreground">Imágenes hasta 5 MB y videos hasta 50 MB.</span>
               </div>
               {!canUploadEvidence && (
                 <p className="text-xs text-muted-foreground">No tienes permisos para subir evidencias.</p>
@@ -1040,7 +1067,7 @@ const [form, setForm] = React.useState<NewReportForm>({
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/*"
+                accept="image/*,video/*"
                 multiple
                 className="hidden"
                 onChange={handleEvidenceChange}
@@ -1051,11 +1078,21 @@ const [form, setForm] = React.useState<NewReportForm>({
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {evidenceItems.map((item, index) => (
                   <div key={`${item.file.name}-${index}`} className="relative rounded-xl overflow-hidden border border-border bg-background shadow-sm hover-lift hover:shadow-md transition-all">
-                    <img
-                      src={item.preview}
-                      alt={`Evidencia ${index + 1}`}
-                      className="h-20 w-full object-cover"
-                    />
+                    {item.file.type.startsWith('video/') ? (
+                      <video
+                        src={item.preview}
+                        aria-label={`Video de evidencia ${index + 1}`}
+                        controls
+                        preload="metadata"
+                        className="h-20 w-full object-cover"
+                      />
+                    ) : (
+                      <img
+                        src={item.preview}
+                        alt={`Evidencia ${index + 1}`}
+                        className="h-20 w-full object-cover"
+                      />
+                    )}
                     <Button
                       type="button"
                       variant="destructive"

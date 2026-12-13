@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/select'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { REPORT_STATUSES, type Report, type ReportStatus, type ReportUpdate, loadReportWithUpdates, addReportUpdate, updateReportMetadata, uploadEvidenceFile } from '@/lib/supabase'
+import { REPORT_STATUSES, type Report, type ReportStatus, type ReportUpdate, loadReportWithUpdates, addReportUpdate, updateReportMetadata, uploadEvidenceFile, isVideoEvidence } from '@/lib/supabase'
 import { getAuthHeaders, hasAnyRole, useAuth } from '@/lib/auth'
 import { usePermissions } from '@/lib/permissions-context'
 import type { PermissionKey } from '@/lib/permissions'
@@ -851,25 +851,40 @@ export default function ReportDetail() {
             <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {evidenceImages.map((image, index) => (
                 <div key={`${image.url}-${index}`} className="group relative overflow-hidden rounded-lg border border-border bg-background">
-                  <img
-                    src={image.url}
-                    alt={image.filename || `Evidencia ${index + 1}`}
-                    className="h-32 w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setModalImageUrl(image.url)
-                      setShowImageModal(true)
-                    }}
-                    className="absolute inset-0 flex items-center justify-center bg-slate-950/20 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-                    aria-label={`Ver evidencia ${index + 1}`}
-                  >
-                    <span className="flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm">
-                      <ZoomIn className="size-4" />
-                      Ver imagen
-                    </span>
-                  </button>
+                  {isVideoEvidence(image.filename, image.url) ? (
+                    <video
+                      src={image.url}
+                      aria-label={image.filename || `Video de evidencia ${index + 1}`}
+                      controls
+                      preload="metadata"
+                      className="max-h-[28rem] w-full bg-black"
+                    />
+                  ) : (
+                    <>
+                      <img
+                        src={image.url}
+                        alt={image.filename || `Evidencia ${index + 1}`}
+                        className="h-32 w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setModalImageUrl(image.url)
+                          setShowImageModal(true)
+                        }}
+                        className="absolute inset-0 flex items-center justify-center bg-slate-950/20 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                        aria-label={`Ver evidencia ${index + 1}`}
+                      >
+                        <span className="flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm">
+                          <ZoomIn className="size-4" />
+                          Ver imagen
+                        </span>
+                      </button>
+                    </>
+                  )}
+                  {image.filename ? (
+                    <p className="truncate px-2 py-1 text-xs text-muted-foreground">{image.filename}</p>
+                  ) : null}
                 </div>
               ))}
             </div>

@@ -1,4 +1,4 @@
-import type { Report } from '@/lib/supabase'
+import { isVideoEvidence, type Report } from '@/lib/supabase'
 
 const COMPANY_NAME = 'INTELASIST'
 const RESPONSIBLE_ROLE = 'Gerente de cabina'
@@ -426,11 +426,14 @@ export async function downloadReportPdf(report: Report) {
 
   const addEvidenceCard = async (filename: string, url: string) => {
     let image: EmbeddedEvidenceImage | null = null
-    try {
-      image = await loadEvidenceImage(url)
-      reportPdfResult.embeddedEvidence += 1
-    } catch {
-      reportPdfResult.unavailableEvidence += 1
+    const isVideo = isVideoEvidence(filename, url)
+    if (!isVideo) {
+      try {
+        image = await loadEvidenceImage(url)
+        reportPdfResult.embeddedEvidence += 1
+      } catch {
+        reportPdfResult.unavailableEvidence += 1
+      }
     }
 
     const caption = printableValue(filename)
@@ -472,7 +475,10 @@ export async function downloadReportPdf(report: Report) {
       pdf.setFont('helvetica', 'normal')
       pdf.setFontSize(8)
       pdf.setTextColor(...COLORS.muted)
-      pdf.text('Vista previa no disponible. El nombre del archivo conserva el enlace a la evidencia.', margin + 5, y + 8 + captionHeight + 4)
+      const evidenceNote = isVideo
+        ? 'Video adjunto. Usa el enlace del archivo para reproducirlo.'
+        : 'Vista previa no disponible. El nombre del archivo conserva el enlace a la evidencia.'
+      pdf.text(evidenceNote, margin + 5, y + 8 + captionHeight + 4)
     }
 
     y += cardHeight + 4

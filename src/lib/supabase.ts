@@ -134,6 +134,11 @@ export interface EvidenceImage {
   path: string
 }
 
+export function isVideoEvidence(filename: string, url = '') {
+  const videoExtension = /\.(mp4|webm|mov|m4v|ogv|ogg|avi|mpeg|mpg|3gp|mkv)(?:$|[?#])/i
+  return videoExtension.test(filename) || videoExtension.test(url)
+}
+
 export const getDefaultApiBase = () => {
   if (import.meta.env.VITE_API_BASE_URL) return import.meta.env.VITE_API_BASE_URL
   return 'https://intelasist.onrender.com'
@@ -608,17 +613,17 @@ export async function uploadEvidenceFile(file: File): Promise<{ filename: string
 
     if (!response.ok) {
       const message = payload?.error || payload?.message || `Error ${response.status}`
-      throw new Error(`No se pudo subir la imagen: ${message}`)
+      throw new Error(`No se pudo subir el archivo: ${message}`)
     }
 
     return payload as { filename: string; path: string; url: string }
   } catch (error) {
     if (error instanceof Error) {
-      console.error('[uploadEvidenceFile] Error al subir la imagen:', error)
+      console.error('[uploadEvidenceFile] Error al subir el archivo:', error)
       throw error
     }
     console.error('[uploadEvidenceFile] Error desconocido al subir la imagen:', error)
-    throw new Error('No se pudo subir la imagen. Verifica tu conexión e intenta de nuevo.')
+    throw new Error('No se pudo subir el archivo. Verifica tu conexión e intenta de nuevo.')
   }
 }
 
