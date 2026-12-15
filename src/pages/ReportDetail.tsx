@@ -41,17 +41,6 @@ function getInitials(name: string) {
   return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || '?'
 }
 
-function formatDateTimeWithMeridiem(dateString: string) {
-  const date = new Date(dateString)
-  const datePart = date.toLocaleDateString('es', {
-    day: '2-digit', month: 'short', year: 'numeric',
-  })
-  const timePart = date.toLocaleTimeString('en-US', {
-    hour: '2-digit', minute: '2-digit', hour12: true,
-  })
-  return `${datePart} ${timePart}`
-}
-
 function parseObservationComment(comment: string) {
   const trimmed = comment.trim()
   const prefix = 'Motivo:'
@@ -99,20 +88,6 @@ function getAvailableReportUpdateStatuses(report: Report | null) {
 
     return true
   })
-}
-
-function TimeAgo({ date }: { date: string }) {
-  const d = new Date(date)
-  const title = d.toLocaleString('es', {
-    day: '2-digit', month: 'short', year: 'numeric',
-    hour: '2-digit', minute: '2-digit', hour12: true,
-  })
-
-  return (
-    <span title={title}>
-      {formatDateTimeWithMeridiem(date)}
-    </span>
-  )
 }
 
 export default function ReportDetail() {
@@ -550,7 +525,7 @@ export default function ReportDetail() {
               </div>
 
               <p className="mt-1 text-sm text-muted-foreground">
-                {formatDateTimeWithMeridiem(report.created_at)} • Placa: {report.plate}
+                {report.month} • Placa: {report.plate}
               </p>
             </div>
           </div>
@@ -690,8 +665,8 @@ export default function ReportDetail() {
               </div>
 
               <div className="space-y-0.5">
-                <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Fecha del informe</p>
-                <p className="text-sm font-medium text-foreground">{formatDateTimeWithMeridiem(report.created_at)}</p>
+                <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Mes del informe</p>
+                <p className="text-sm font-medium text-foreground">{report.month}</p>
               </div>
 
               {editingMetadata ? (
@@ -897,7 +872,6 @@ export default function ReportDetail() {
                 <div key={`${event.id ?? index}`} className="rounded-lg border border-border/70 bg-muted/30 p-2.5 text-sm">
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-medium text-foreground">{event.action ?? 'Evento'}</span>
-                    <span className="text-xs text-muted-foreground">{event.created_at ? TimeAgo({ date: event.created_at }) : '—'}</span>
                   </div>
                   {event.details ? (
                     <p className="mt-2 whitespace-pre-line text-xs text-muted-foreground">{event.details}</p>
@@ -919,9 +893,8 @@ export default function ReportDetail() {
           ) : (
             updates.map(update => (
               <div key={update.id} className="rounded-lg border border-border/70 bg-muted/30 p-2.5 text-sm">
-                <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
                   <Badge className={STATUS_BADGE[update.status] ?? ''}>{update.status}</Badge>
-                  <TimeAgo date={update.created_at} />
                 </div>
                 <p className="mt-1.5 whitespace-pre-line text-sm text-foreground">{update.comment}</p>
                 {update.evidence_images && update.evidence_images.length > 0 ? (
