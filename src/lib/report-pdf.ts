@@ -231,13 +231,13 @@ export async function downloadReportPdf(report: Report) {
 
   const addSummaryCards = () => {
     const gap = 3
-    const cardWidth = (contentWidth - gap * 2) / 3
     const cardHeight = 23
     const cards = [
-      { label: 'PERIODO', value: `${report.month} ${report.year}` },
+      { label: 'FECHA DEL INFORME', value: formatDate(report.created_at) },
       { label: 'ESTADO', value: report.status },
       { label: 'CATEGORIA', value: report.report_category },
     ]
+    const cardWidth = (contentWidth - gap * (cards.length - 1)) / cards.length
     ensureSpace(cardHeight + 5)
 
     cards.forEach((card, index) => {
@@ -554,7 +554,6 @@ export async function downloadReportPdf(report: Report) {
     { label: 'Póliza', value: report.policy },
     { label: 'Servicio', value: report.service_type },
     { label: 'Estado', value: report.status },
-    { label: 'Mes', value: `${report.month} ${report.year}` },
   ])
 
   const additionalFields: Field[] = [
@@ -567,11 +566,10 @@ export async function downloadReportPdf(report: Report) {
 
   addInfoGrid('Detalles del expediente', [
     { label: 'ID del informe', value: report.id },
-    { label: 'Periodo', value: `${report.month} ${report.year}` },
     { label: 'Categoría', value: report.report_category },
     { label: 'Creado por', value: report.created_by_name || report.created_by_email || 'Usuario no especificado' },
     { label: 'Correo del creador', value: report.created_by_email },
-    { label: 'Fecha de creación', value: formatDate(report.created_at) },
+    { label: 'Fecha del informe', value: formatDate(report.created_at) },
     { label: 'Última actualización', value: formatDate(report.updated_at) },
     { label: 'Fecha de generación del PDF', value: generatedAtText },
     { label: RESPONSIBLE_ROLE, value: RESPONSIBLE_PERSON },

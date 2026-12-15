@@ -2540,10 +2540,18 @@ app.patch('/reports/:id/metadata', async (req, res) => {
 
     const changes = req.body || {}
     const entries = Object.entries(changes)
-    const allowedFields = new Set(['created_by_name', 'created_by_email', 'created_at'])
+    const allowedFields = new Set(['created_by_name', 'created_by_email', 'created_at', 'month', 'year'])
+    const hasCreatedAt = Object.prototype.hasOwnProperty.call(changes, 'created_at')
+    const hasMonth = Object.prototype.hasOwnProperty.call(changes, 'month')
+    const hasYear = Object.prototype.hasOwnProperty.call(changes, 'year')
 
     if (entries.length === 0 || entries.some(([key]) => !allowedFields.has(key))) {
-      res.status(400).json({ error: 'Solo se permite actualizar el nombre, correo y fecha de creación.' })
+      res.status(400).json({ error: 'Solo se permite actualizar el nombre, correo y fecha del informe.' })
+      return
+    }
+
+    if (hasMonth !== hasYear || hasCreatedAt !== (hasMonth && hasYear)) {
+      res.status(400).json({ error: 'Al cambiar la fecha del informe, envía también el mes y año correspondientes.' })
       return
     }
 
@@ -2564,6 +2572,20 @@ app.patch('/reports/:id/metadata', async (req, res) => {
           return
         }
         values.push(email)
+      } else if (key === 'month') {
+        const validMonths = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
+        if (typeof value !== 'string' || !validMonths.includes(value)) {
+          res.status(400).json({ error: 'El mes del informe no es válido.' })
+          return
+        }
+        values.push(value)
+      } else if (key === 'year') {
+        const year = Number(value)
+        if (!Number.isInteger(year) || year < 1900 || year > 9999) {
+          res.status(400).json({ error: 'El año del informe no es válido.' })
+          return
+        }
+        values.push(year)
       } else {
         if (typeof value !== 'string' || Number.isNaN(Date.parse(value))) {
           res.status(400).json({ error: 'La fecha y hora de creación no son válidas.' })

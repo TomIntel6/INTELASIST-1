@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/select'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { REPORT_STATUSES, type Report, type ReportStatus, type ReportUpdate, loadReportWithUpdates, addReportUpdate, updateReportMetadata, uploadEvidenceFile, isVideoEvidence } from '@/lib/supabase'
+import { MONTHS, REPORT_STATUSES, type Report, type ReportStatus, type ReportUpdate, loadReportWithUpdates, addReportUpdate, updateReportMetadata, uploadEvidenceFile, isVideoEvidence } from '@/lib/supabase'
 import { getAuthHeaders, hasAnyRole, useAuth } from '@/lib/auth'
 import { usePermissions } from '@/lib/permissions-context'
 import type { PermissionKey } from '@/lib/permissions'
@@ -248,6 +248,8 @@ export default function ReportDetail() {
         created_by_name: creator,
         created_by_email: creatorEmail,
         created_at: createdAt.toISOString(),
+        month: MONTHS[createdAt.getMonth()],
+        year: createdAt.getFullYear(),
       }, getAuthHeaders())
       setReport(updatedReport)
       setEditingMetadata(false)
@@ -548,7 +550,7 @@ export default function ReportDetail() {
               </div>
 
               <p className="mt-1 text-sm text-muted-foreground">
-                {report.month} {report.year} • Placa: {report.plate}
+                {formatDateTimeWithMeridiem(report.created_at)} • Placa: {report.plate}
               </p>
             </div>
           </div>
@@ -604,11 +606,6 @@ export default function ReportDetail() {
               <div className="space-y-0.5 border-b border-border/60 pb-2">
                 <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Estado</p>
                 <p className="text-sm font-medium text-foreground">{report.status}</p>
-              </div>
-
-              <div className="space-y-0.5 border-b border-border/60 pb-2">
-                <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Mes</p>
-                <p className="text-sm font-medium text-foreground">{report.month} {report.year}</p>
               </div>
             </CardContent>
           </Card>
@@ -685,11 +682,6 @@ export default function ReportDetail() {
             </CardHeader>
             <CardContent className="space-y-3 px-4 pb-4 pt-0 text-sm">
               <div className="space-y-0.5 border-b border-border/60 pb-2">
-                <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Periodo</p>
-                <p className="text-sm font-medium text-foreground">{report.month} {report.year}</p>
-              </div>
-
-              <div className="space-y-0.5 border-b border-border/60 pb-2">
                 <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Creado por</p>
                 <p className="text-sm font-medium text-foreground">{report.created_by_name || report.created_by_email || '—'}</p>
                 {report.created_by_email ? (
@@ -698,7 +690,7 @@ export default function ReportDetail() {
               </div>
 
               <div className="space-y-0.5">
-                <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Fecha</p>
+                <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Fecha del informe</p>
                 <p className="text-sm font-medium text-foreground">{formatDateTimeWithMeridiem(report.created_at)}</p>
               </div>
 
@@ -725,7 +717,7 @@ export default function ReportDetail() {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <Label htmlFor="metadataDate">Fecha de creación</Label>
+                      <Label htmlFor="metadataDate">Fecha del informe</Label>
                       <Input id="metadataDate" type="date" value={metadataDate} onChange={event => setMetadataDate(event.target.value)} />
                     </div>
                     <div className="space-y-1.5">
