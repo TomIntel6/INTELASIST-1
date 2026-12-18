@@ -41,6 +41,19 @@ function getInitials(name: string) {
   return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || '?'
 }
 
+function formatReportCreationDate(timestamp: string) {
+  const date = new Date(timestamp)
+  if (Number.isNaN(date.getTime())) return '—'
+
+  return date.toLocaleString('es-ES', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
 function parseObservationComment(comment: string) {
   const trimmed = comment.trim()
   const prefix = 'Motivo:'
@@ -662,6 +675,11 @@ export default function ReportDetail() {
                 {report.created_by_email ? (
                   <p className="text-xs text-muted-foreground">{report.created_by_email}</p>
                 ) : null}
+              </div>
+
+              <div className="space-y-0.5 border-b border-border/60 pb-2">
+                <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Fecha y hora de creación</p>
+                <p className="text-sm font-medium text-foreground tabular-nums">{formatReportCreationDate(report.created_at)}</p>
               </div>
 
               <div className="space-y-0.5">
