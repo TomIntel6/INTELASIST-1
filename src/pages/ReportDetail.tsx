@@ -45,13 +45,18 @@ function formatReportCreationDate(timestamp: string) {
   const date = new Date(timestamp)
   if (Number.isNaN(date.getTime())) return '—'
 
-  return date.toLocaleString('es-ES', {
+  const datePart = date.toLocaleDateString('es-ES', {
     day: '2-digit',
     month: 'long',
     year: 'numeric',
+  })
+  const timePart = date.toLocaleTimeString('en-US', {
     hour: '2-digit',
     minute: '2-digit',
+    hour12: true,
   })
+
+  return `${datePart} ${timePart}`
 }
 
 function parseObservationComment(comment: string) {
