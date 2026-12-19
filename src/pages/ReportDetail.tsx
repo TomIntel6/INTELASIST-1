@@ -3,7 +3,6 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Spinner } from '@/components/ui/spinner'
-import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -17,8 +16,8 @@ import {
 } from '@/components/ui/select'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { MONTHS, REPORT_STATUSES, type Report, type ReportStatus, type ReportUpdate, loadReportWithUpdates, addReportUpdate, updateReportMetadata, uploadEvidenceFile, isVideoEvidence } from '@/lib/supabase'
-import { getAuthHeaders, hasAnyRole, useAuth } from '@/lib/auth'
+import { REPORT_STATUSES, type Report, type ReportStatus, type ReportUpdate, loadReportWithUpdates, addReportUpdate, uploadEvidenceFile, isVideoEvidence } from '@/lib/supabase'
+import { useAuth } from '@/lib/auth'
 import { usePermissions } from '@/lib/permissions-context'
 import type { PermissionKey } from '@/lib/permissions'
 import { AuditService } from '@/lib/audit-service'
@@ -26,7 +25,7 @@ import { PERMISSIONS } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
 import { downloadReportPdf } from '@/lib/report-pdf'
 import { toast } from 'sonner'
-import { ArrowLeft, Send, User, Calendar, Car, FileText, Wrench, Image as ImageIcon, ZoomIn, Copy, History, Pencil, Download, Upload, X } from 'lucide-react'
+import { ArrowLeft, Send, User, Calendar, Car, FileText, Wrench, Image as ImageIcon, ZoomIn, Copy, History, Download, Upload, X } from 'lucide-react'
 
 const STATUS_BADGE: Record<string, string> = {
   'Caso Finalizado': 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
@@ -117,9 +116,6 @@ export default function ReportDetail() {
   const canAddUpdates = hasPermission(PERMISSIONS.UPDATES.ADD as PermissionKey)
   const canUploadEvidence = hasPermission(PERMISSIONS.EVIDENCE.UPLOAD as PermissionKey)
   const canChangeReportStatus = hasPermission(PERMISSIONS.REPORTS.CHANGE_STATUS as PermissionKey)
-  // La edición de informes ya creados requiere el permiso de gestión de permisos.
-  const canEditReports = hasPermission(PERMISSIONS.SYSTEM.MANAGE_PERMISSIONS as PermissionKey)
-
   const [report, setReport] = React.useState<Report | null>(null)
   const [updates, setUpdates] = React.useState<ReportUpdate[]>([])
   const [loading, setLoading] = React.useState(true)
@@ -186,83 +182,6 @@ export default function ReportDetail() {
   const [modalImageUrl, setModalImageUrl] = React.useState<string | null>(null)
   const [copySuccess, setCopySuccess] = React.useState<string | null>(null)
   const [downloadingPdf, setDownloadingPdf] = React.useState(false)
-  const [editingMetadata, setEditingMetadata] = React.useState(false)
-  const [savingMetadata, setSavingMetadata] = React.useState(false)
-  const [metadataDate, setMetadataDate] = React.useState('')
-  const [metadataTime, setMetadataTime] = React.useState('')
-  const [metadataCreator, setMetadataCreator] = React.useState('')
-  const [metadataCreatorEmail, setMetadataCreatorEmail] = React.useState('')
-  const canEditReportMetadata = hasAnyRole(user, ['Support', 'Admin'])
-
-  const startEditingMetadata = () => {
-    if (!report) return
-    const createdAt = new Date(report.created_at)
-    if (Number.isNaN(createdAt.getTime())) {
-      toast.error('La fecha actual del informe no es válida.')
-      return
-    }
-
-    const localDate = [
-      createdAt.getFullYear(),
-      String(createdAt.getMonth() + 1).padStart(2, '0'),
-      String(createdAt.getDate()).padStart(2, '0'),
-    ].join('-')
-    const localTime = `${String(createdAt.getHours()).padStart(2, '0')}:${String(createdAt.getMinutes()).padStart(2, '0')}`
-
-    setMetadataDate(localDate)
-    setMetadataTime(localTime)
-    setMetadataCreator(report.created_by_name || '')
-    setMetadataCreatorEmail(report.created_by_email || '')
-    setEditingMetadata(true)
-  }
-
-  const handleSaveMetadata = async () => {
-    if (!id || !report) return
-    const creator = metadataCreator.trim()
-    const creatorEmail = metadataCreatorEmail.trim()
-    const createdAt = new Date(`${metadataDate}T${metadataTime}`)
-
-    if (!creator) {
-      toast.error('Escribe el nombre del agente que creó el informe.')
-      return
-    }
-    if (!metadataDate || !metadataTime || Number.isNaN(createdAt.getTime())) {
-      toast.error('Indica una fecha y hora válidas.')
-      return
-    }
-    if (creatorEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(creatorEmail)) {
-      toast.error('Escribe un correo electrónico válido.')
-      return
-    }
-
-    setSavingMetadata(true)
-    try {
-      const updatedReport = await updateReportMetadata(id, {
-        created_by_name: creator,
-        created_by_email: creatorEmail,
-        created_at: createdAt.toISOString(),
-        month: MONTHS[createdAt.getMonth()],
-        year: createdAt.getFullYear(),
-      }, getAuthHeaders())
-      setReport(updatedReport)
-      setEditingMetadata(false)
-      toast.success('Se actualizaron los datos de creación del informe.')
-      void AuditService.logReportUpdated(id, {
-        created_by_name: report.created_by_name,
-        created_by_email: report.created_by_email,
-        created_at: report.created_at,
-      }, {
-        created_by_name: updatedReport.created_by_name,
-        created_by_email: updatedReport.created_by_email,
-        created_at: updatedReport.created_at,
-      })
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'No se pudieron actualizar los datos de creación.')
-    } finally {
-      setSavingMetadata(false)
-    }
-  }
-
   const fetchData = React.useCallback(async () => {
     if (!id) return
 
@@ -553,12 +472,6 @@ export default function ReportDetail() {
               {downloadingPdf ? <Spinner className="size-4" /> : <Download className="size-4" />}
               Descargar PDF
             </Button>
-            {canEditReports ? (
-              <Button variant="outline" size="sm" onClick={() => navigate(`/informes/${id}/editar`)} className="gap-2">
-                <Pencil className="size-4" />
-                Editar
-              </Button>
-            ) : null}
             <Button variant="outline" size="sm" onClick={() => setShowAuditPanel(v => !v)} className="gap-2">
               <History className="size-4" />
               Historial
@@ -666,12 +579,6 @@ export default function ReportDetail() {
           <Card className="rounded-lg border-border/70 shadow-none">
             <CardHeader className="flex-row items-center justify-between gap-3 px-4 py-3">
               <CardTitle className="text-base font-semibold">Detalles</CardTitle>
-              {canEditReportMetadata && !editingMetadata ? (
-                <Button variant="outline" size="sm" onClick={startEditingMetadata} className="gap-2">
-                  <Pencil className="size-3.5" />
-                  Editar creación
-                </Button>
-              ) : null}
             </CardHeader>
             <CardContent className="space-y-3 px-4 pb-4 pt-0 text-sm">
               <div className="space-y-0.5 border-b border-border/60 pb-2">
@@ -692,47 +599,6 @@ export default function ReportDetail() {
                 <p className="text-sm font-medium text-foreground">{report.month}</p>
               </div>
 
-              {editingMetadata ? (
-                <div className="space-y-3 border-t border-border/60 pt-3">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="metadataCreator">Agente que creó el informe</Label>
-                    <Input
-                      id="metadataCreator"
-                      value={metadataCreator}
-                      onChange={event => setMetadataCreator(event.target.value)}
-                      maxLength={120}
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="metadataCreatorEmail">Correo del agente</Label>
-                    <Input
-                      id="metadataCreatorEmail"
-                      type="email"
-                      value={metadataCreatorEmail}
-                      onChange={event => setMetadataCreatorEmail(event.target.value)}
-                      maxLength={254}
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="metadataDate">Fecha del informe</Label>
-                      <Input id="metadataDate" type="date" value={metadataDate} onChange={event => setMetadataDate(event.target.value)} />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="metadataTime">Hora de creación</Label>
-                      <Input id="metadataTime" type="time" value={metadataTime} onChange={event => setMetadataTime(event.target.value)} />
-                    </div>
-                  </div>
-                  <div className="flex justify-end gap-2">
-                    <Button variant="outline" size="sm" onClick={() => setEditingMetadata(false)} disabled={savingMetadata}>
-                      Cancelar
-                    </Button>
-                    <Button size="sm" onClick={handleSaveMetadata} disabled={savingMetadata}>
-                      {savingMetadata ? <Spinner className="size-4" /> : 'Guardar'}
-                    </Button>
-                  </div>
-                </div>
-              ) : null}
             </CardContent>
           </Card>
 

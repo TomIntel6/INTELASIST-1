@@ -50,7 +50,7 @@ import { TrashService } from '@/lib/trash-service'
 import { PERMISSIONS } from '@/lib/permissions'
 import { downloadReportPdf } from '@/lib/report-pdf'
 import { toast } from 'sonner'
-import { FilePlus, Download, Search, Eye, Trash2, Shield, AlertCircle, Clock, CheckCircle2, Zap, XCircle, FileText, Pencil, ChevronLeft, ChevronRight } from 'lucide-react'
+import { FilePlus, Download, Search, Eye, Trash2, Shield, AlertCircle, Clock, CheckCircle2, Zap, XCircle, FileText, ChevronLeft, ChevronRight } from 'lucide-react'
 import * as XLSX from 'xlsx'
 
 const STATUS_BADGE: Record<string, string> = {
@@ -139,17 +139,15 @@ function filterReportsByDateRange(reports: Report[], fromDay: number, toDay: num
 interface RowActionProps {
   report: Report
   canView: boolean
-  canEdit: boolean
   canDelete: boolean
   isDeleting: boolean
   isDownloading: boolean
   onView: (id: string) => void
-  onEdit: (id: string) => void
   onDelete: (id: string) => void
   onDownload: (id: string) => void
 }
 
-const ReportRowActions = React.memo(function ReportRowActions({ report, canView, canEdit, canDelete, isDeleting, isDownloading, onView, onEdit, onDelete, onDownload }: RowActionProps) {
+const ReportRowActions = React.memo(function ReportRowActions({ report, canView, canDelete, isDeleting, isDownloading, onView, onDelete, onDownload }: RowActionProps) {
   return (
     <>
       <Button
@@ -170,16 +168,6 @@ const ReportRowActions = React.memo(function ReportRowActions({ report, canView,
       >
         <Eye className="size-4" />
       </Button>
-      {canEdit ? (
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={e => { e.stopPropagation(); onEdit(report.id) }}
-          title="Editar informe"
-        >
-          <Pencil className="size-4" />
-        </Button>
-      ) : null}
       {canDelete ? (
         <Button
           variant="ghost"
@@ -282,9 +270,6 @@ export default function ReportsList() {
   const canCreateReports = hasPermission(PERMISSIONS.REPORTS.CREATE as PermissionKey)
   const canExportReports = hasPermission(PERMISSIONS.REPORTS.EXPORT as PermissionKey)
   const canDeleteReportsPermission = canDeleteReports(user) && hasPermission(PERMISSIONS.REPORTS.DELETE as PermissionKey)
-  // La edición de informes ya creados requiere el permiso de gestión de permisos.
-  const canEditReportsPermission = hasPermission(PERMISSIONS.SYSTEM.MANAGE_PERMISSIONS as PermissionKey)
-
   const currentYear = new Date().getFullYear()
   const currentMonthIdx = new Date().getMonth()
 
@@ -474,10 +459,6 @@ export default function ReportsList() {
     }
   }, [canViewReports, downloadingReportId])
 
-  const handleEdit = React.useCallback((id: string) => {
-    navigate(`/informes/${id}/editar`)
-  }, [navigate])
-
   const handleDeleteReport = React.useCallback(async (reportId: string) => {
     if (!canDeleteReports(user) || !hasPermission(PERMISSIONS.REPORTS.DELETE as PermissionKey)) {
       if (isMountedRef.current) {
@@ -604,12 +585,10 @@ export default function ReportsList() {
   const rowProps = (report: Report): RowActionProps => ({
     report,
     canView: canViewReports,
-    canEdit: canEditReportsPermission,
     canDelete: canDeleteReportsPermission,
     isDeleting: deletingReportId === report.id,
     isDownloading: downloadingReportId === report.id,
     onView: handleView,
-    onEdit: handleEdit,
     onDelete: handleDeleteReport,
     onDownload: handleDownloadReport,
   })

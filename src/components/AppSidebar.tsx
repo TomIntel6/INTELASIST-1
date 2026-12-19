@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/sidebar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { getNameColorClasses, getOnlineUsers, getPresenceStyleClasses, getRoleColorClasses, getUserRole, getUserRoles, useAuth, PRESENCE_STORAGE_KEY, PRESENCE_SYNC_STORAGE_KEY, USERS_SYNC_STORAGE_KEY } from '@/lib/auth'
+import { getNameColorClasses, getOnlineUsers, getRoleColorClasses, getUserRole, getUserRoles, useAuth, PRESENCE_STORAGE_KEY, PRESENCE_SYNC_STORAGE_KEY, USERS_SYNC_STORAGE_KEY } from '@/lib/auth'
 import { PermissionsManagementService } from '@/lib/permissions-management'
 import { usePermissions } from '@/lib/permissions-context'
 import { UserAvatar } from '@/components/UserAvatar'
@@ -471,7 +471,7 @@ export default function AppSidebar() {
               <div className="space-y-1">
                 {visibleUsers.map(user => {
                   return (
-                    <div key={user.email} className={`flex items-center justify-between gap-1.5 rounded-md border border-white/10 bg-white/[0.07] px-1.5 py-1 shadow-[0_4px_12px_-12px_rgba(15,23,42,0.25)] transition-all duration-300 hover:border-white/20 hover:bg-white/[0.12] ${getPresenceStyleClasses(user.presenceStyle)}`}>
+                    <div key={user.email} className="flex items-center justify-between gap-1.5 rounded-md border border-white/10 bg-white/[0.07] px-1.5 py-1 shadow-[0_4px_12px_-12px_rgba(15,23,42,0.25)]">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <div className="relative shrink-0">
                           <UserAvatar
