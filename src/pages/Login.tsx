@@ -5,7 +5,6 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Spinner } from '@/components/ui/spinner'
 import { AUTH_SESSION_MESSAGE_KEY, useAuth } from '@/lib/auth'
-import useLoginLocation from '@/hooks/useLoginLocation'
 import {
   AlertCircle,
   BellRing,
@@ -54,15 +53,6 @@ export default function Login() {
   const [showPassword, setShowPassword] = React.useState(false)
   const [showNewPassword, setShowNewPassword] = React.useState(false)
 
-  const { report, requestMandatoryLocation } = useLoginLocation()
-
-  React.useEffect(() => {
-    if (sessionStorage.getItem('loginLocationPrompt') === '1') {
-      sessionStorage.removeItem('loginLocationPrompt')
-      window.alert('Necesitamos tu ubicación exacta para continuar. Acepta el permiso para ingresar.')
-    }
-  }, [])
-
   React.useEffect(() => {
     const message = sessionStorage.getItem(AUTH_SESSION_MESSAGE_KEY)
     if (message) {
@@ -80,18 +70,6 @@ export default function Login() {
 
     try {
       await signInWithEmailPassword(email.trim(), password)
-
-      const hasLocationPermission = await requestMandatoryLocation()
-      if (!hasLocationPermission) {
-        return
-      }
-
-      try {
-        await report(email.trim(), undefined, undefined)
-      } catch (e) {
-        // ignore
-      }
-
       navigate('/dashboard', { replace: true })
     } catch (error) {
       setError(
