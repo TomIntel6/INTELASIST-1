@@ -2,8 +2,6 @@ import { isVideoEvidence, type Report } from '@/lib/supabase'
 
 const COMPANY_NAME = 'INTELASIST'
 const COMPANY_TAGLINE = 'Asistencia y gestión de servicios'
-const RESPONSIBLE_ROLE = 'Gerente de cabina'
-const RESPONSIBLE_PERSON = 'Manuel Barria'
 const MAX_EVIDENCE_IMAGE_BYTES = 12 * 1024 * 1024
 type Rgb = readonly [number, number, number]
 
@@ -17,7 +15,6 @@ const COLORS = {
   amber: [183, 121, 31] as Rgb,
   amberBackground: [253, 243, 220] as Rgb,
   headerMuted: [218, 227, 238] as Rgb,
-  headerCell: [238, 242, 247] as Rgb,
   white: [255, 255, 255] as Rgb,
 }
 
@@ -43,6 +40,24 @@ function cleanText(value: string | number | null | undefined) {
 
 function printableValue(value: string | number | null | undefined) {
   return cleanText(value) || '—'
+}
+
+function formatReportDateTime(timestamp: string) {
+  const date = new Date(timestamp)
+  if (Number.isNaN(date.getTime())) return '—'
+
+  const datePart = date.toLocaleDateString('es-ES', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  })
+  const timePart = date.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  })
+
+  return `${datePart} ${timePart}`
 }
 
 function sanitizeFilename(value: string) {
@@ -118,7 +133,7 @@ export async function downloadReportPdf(report: Report) {
   pdf.setProperties({
     title: `Informe ${report.id} - ${COMPANY_NAME}`,
     subject: `Informe de ${report.insured_name}`,
-    author: `${COMPANY_NAME} - ${RESPONSIBLE_ROLE}: ${RESPONSIBLE_PERSON}`,
+    author: COMPANY_NAME,
     creator: COMPANY_NAME,
   })
 
@@ -303,6 +318,7 @@ export async function downloadReportPdf(report: Report) {
   const drawSummary = () => {
     const fields: Field[] = [
       { label: 'Mes', value: report.month },
+      { label: 'Año', value: report.year },
       { label: 'Categoría', value: report.report_category },
       { label: 'Cobertura', value: report.coverage || '—' },
       { label: 'Estado', value: report.status },
@@ -422,43 +438,6 @@ export async function downloadReportPdf(report: Report) {
     ])
   }
 
-  const addProviderManagement = () => {
-    const tableHeight = 16
-    const warningHeight = 12
-    drawSectionHeading('Gestión con proveedores de grúa', tableHeight + 3 + warningHeight + 4)
-    const halfWidth = BODY_WIDTH / 2
-    const headers = ['Proveedor', 'Resultado']
-    headers.forEach((header, index) => {
-      const x = SIDE_MARGIN + index * halfWidth
-      setFill(COLORS.headerCell)
-      setDraw(COLORS.border)
-      pdf.setLineWidth(0.25)
-      pdf.rect(x, y, halfWidth, 7, 'FD')
-      pdf.setFont('helvetica', 'bold')
-      pdf.setFontSize(8)
-      setText(COLORS.muted)
-      pdf.text(header.toLocaleUpperCase('es-PA'), x + 4, y + 4.7)
-      setFill(COLORS.white)
-      pdf.rect(x, y + 7, halfWidth, tableHeight - 7, 'FD')
-      pdf.setFont('helvetica', 'bold')
-      pdf.setFontSize(9.5)
-      setText(COLORS.text)
-      pdf.text('—', x + 4, y + 12.3)
-    })
-    y += tableHeight + 3
-
-    setFill(COLORS.amberBackground)
-    setDraw(COLORS.amberBackground)
-    pdf.rect(SIDE_MARGIN, y, BODY_WIDTH, warningHeight, 'F')
-    setFill(COLORS.amber)
-    pdf.rect(SIDE_MARGIN, y, 1.5, warningHeight, 'F')
-    pdf.setFont('helvetica', 'normal')
-    pdf.setFontSize(8.5)
-    setText(COLORS.amber)
-    pdf.text('No hay datos de proveedores de grúa asociados a este informe.', SIDE_MARGIN + 5, y + 7.5)
-    y += warningHeight + 4
-  }
-
   const addEvidenceCard = async (filename: string, url: string) => {
     let image: EmbeddedEvidenceImage | null = null
     const isVideo = isVideoEvidence(filename, url)
@@ -527,6 +506,7 @@ export async function downloadReportPdf(report: Report) {
   const addUpdateCard = async (update: NonNullable<Report['report_updates']>[number], index: number) => {
     const commentLines = pdf.splitTextToSize(printableValue(update.comment || 'Sin comentario.'), BODY_WIDTH - 10) as string[]
     const author = [update.added_by_name, update.added_by_email].filter(Boolean).map(cleanText).join(' | ') || 'Usuario no especificado'
+    const updateDate = formatReportDateTime(update.created_at)
     pdf.setFont('helvetica', 'normal')
     pdf.setFontSize(7.5)
     const authorLines = pdf.splitTextToSize(author, BODY_WIDTH - 10) as string[]
@@ -555,6 +535,10 @@ export async function downloadReportPdf(report: Report) {
       pdf.setLineWidth(0.3)
       pdf.rect(SIDE_MARGIN, y, BODY_WIDTH, cardHeight, 'FD')
       drawStatusBadge(update.status, SIDE_MARGIN + 4, y + 3, BODY_WIDTH * 0.48, 7)
+      pdf.setFont('helvetica', 'normal')
+      pdf.setFontSize(7.5)
+      setText(COLORS.muted)
+      pdf.text(updateDate, LETTER_PAGE_WIDTH - SIDE_MARGIN - 4, y + 7.5, { align: 'right' })
       pdf.setFont('helvetica', 'normal')
       pdf.setFontSize(9)
       setText(COLORS.text)
@@ -609,13 +593,14 @@ export async function downloadReportPdf(report: Report) {
     { label: 'Categoría', value: report.report_category },
     { label: 'Creado por', value: report.created_by_name || report.created_by_email || 'Usuario no especificado' },
     { label: 'Correo del creador', value: report.created_by_email },
-    { label: RESPONSIBLE_ROLE, value: RESPONSIBLE_PERSON },
+    { label: 'Fecha y hora de creación', value: formatReportDateTime(report.created_at) },
+    { label: 'Mes del informe', value: report.month },
+    { label: 'Año del informe', value: report.year },
     ...additionalFields,
   ], 3, true)
 
   addPage()
   addObservation()
-  addProviderManagement()
 
   drawSectionHeading('Evidencias subidas', 15)
   const evidences = report.evidence_urls?.length
