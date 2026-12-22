@@ -43,14 +43,14 @@ import {
 } from '@/lib/supabase'
 import { useRealtimeReports } from '@/hooks/useRealtime'
 import type { RealtimeEvent } from '@/lib/realtime-service'
-import { useAuth, canDeleteReports } from '@/lib/auth'
+import { useAuth, canDeleteReports, hasAnyRole } from '@/lib/auth'
 import { usePermissions } from '@/lib/permissions-context'
 import type { PermissionKey } from '@/lib/permissions'
 import { TrashService } from '@/lib/trash-service'
 import { PERMISSIONS } from '@/lib/permissions'
 import { downloadReportPdf } from '@/lib/report-pdf'
 import { toast } from 'sonner'
-import { FilePlus, Download, Search, Eye, Trash2, Shield, AlertCircle, Clock, CheckCircle2, Zap, XCircle, FileText, ChevronLeft, ChevronRight } from 'lucide-react'
+import { FilePlus, Download, Search, Eye, Pencil, Trash2, Shield, AlertCircle, Clock, CheckCircle2, Zap, XCircle, FileText, ChevronLeft, ChevronRight } from 'lucide-react'
 import * as XLSX from 'xlsx'
 
 const STATUS_BADGE: Record<string, string> = {
@@ -139,17 +139,29 @@ function filterReportsByDateRange(reports: Report[], fromDay: number, toDay: num
 interface RowActionProps {
   report: Report
   canView: boolean
+  canEdit: boolean
   canDelete: boolean
   isDeleting: boolean
   isDownloading: boolean
   onView: (id: string) => void
+  onEdit: (id: string) => void
   onDelete: (id: string) => void
   onDownload: (id: string) => void
 }
 
-const ReportRowActions = React.memo(function ReportRowActions({ report, canView, canDelete, isDeleting, isDownloading, onView, onDelete, onDownload }: RowActionProps) {
+const ReportRowActions = React.memo(function ReportRowActions({ report, canView, canEdit, canDelete, isDeleting, isDownloading, onView, onEdit, onDelete, onDownload }: RowActionProps) {
   return (
     <>
+      {canEdit ? (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={e => { e.stopPropagation(); onEdit(report.id) }}
+          title="Editar informe"
+        >
+          <Pencil className="size-4" />
+        </Button>
+      ) : null}
       <Button
         variant="ghost"
         size="icon-sm"
@@ -267,6 +279,8 @@ export default function ReportsList() {
   const { user } = useAuth()
   const { hasPermission } = usePermissions()
   const canViewReports = hasPermission(PERMISSIONS.REPORTS.VIEW as PermissionKey) || hasPermission(PERMISSIONS.REPORTS.VIEW_ALL as PermissionKey)
+  const canEditReports = hasAnyRole(user, ['Admin', 'Support', 'Gerente'])
+    && hasPermission(PERMISSIONS.REPORTS.EDIT as PermissionKey)
   const canCreateReports = hasPermission(PERMISSIONS.REPORTS.CREATE as PermissionKey)
   const canExportReports = hasPermission(PERMISSIONS.REPORTS.EXPORT as PermissionKey)
   const canDeleteReportsPermission = canDeleteReports(user) && hasPermission(PERMISSIONS.REPORTS.DELETE as PermissionKey)
@@ -434,6 +448,10 @@ export default function ReportsList() {
     if (canViewReports) navigate(`/informes/${id}`)
   }, [canViewReports, navigate])
 
+  const handleEdit = React.useCallback((id: string) => {
+    if (canEditReports) navigate(`/informes/${id}/editar`)
+  }, [canEditReports, navigate])
+
   const handleDownloadReport = React.useCallback(async (reportId: string) => {
     if (!canViewReports || downloadingReportId) return
 
@@ -585,10 +603,12 @@ export default function ReportsList() {
   const rowProps = (report: Report): RowActionProps => ({
     report,
     canView: canViewReports,
+    canEdit: canEditReports,
     canDelete: canDeleteReportsPermission,
     isDeleting: deletingReportId === report.id,
     isDownloading: downloadingReportId === report.id,
     onView: handleView,
+    onEdit: handleEdit,
     onDelete: handleDeleteReport,
     onDownload: handleDownloadReport,
   })

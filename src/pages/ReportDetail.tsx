@@ -17,7 +17,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { REPORT_STATUSES, type Report, type ReportStatus, type ReportUpdate, loadReportWithUpdates, addReportUpdate, uploadEvidenceFile, isVideoEvidence } from '@/lib/supabase'
-import { useAuth } from '@/lib/auth'
+import { hasAnyRole, useAuth } from '@/lib/auth'
 import { usePermissions } from '@/lib/permissions-context'
 import type { PermissionKey } from '@/lib/permissions'
 import { AuditService } from '@/lib/audit-service'
@@ -25,7 +25,7 @@ import { PERMISSIONS } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
 import { downloadReportPdf } from '@/lib/report-pdf'
 import { toast } from 'sonner'
-import { ArrowLeft, Send, User, Calendar, Car, FileText, Wrench, Image as ImageIcon, ZoomIn, Copy, History, Download, Upload, X } from 'lucide-react'
+import { ArrowLeft, Send, User, Calendar, Car, FileText, Wrench, Image as ImageIcon, ZoomIn, Copy, History, Download, Upload, Pencil, X } from 'lucide-react'
 
 const STATUS_BADGE: Record<string, string> = {
   'Caso Finalizado': 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
@@ -112,6 +112,8 @@ export default function ReportDetail() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const { hasPermission } = usePermissions()
+  const canEditReport = hasAnyRole(user, ['Admin', 'Support', 'Gerente'])
+    && hasPermission(PERMISSIONS.REPORTS.EDIT as PermissionKey)
   const canViewReports = hasPermission(PERMISSIONS.REPORTS.VIEW as PermissionKey) || hasPermission(PERMISSIONS.REPORTS.VIEW_ALL as PermissionKey)
   const canAddUpdates = hasPermission(PERMISSIONS.UPDATES.ADD as PermissionKey)
   const canUploadEvidence = hasPermission(PERMISSIONS.EVIDENCE.UPLOAD as PermissionKey)
@@ -468,6 +470,12 @@ export default function ReportDetail() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            {canEditReport ? (
+              <Button variant="outline" size="sm" onClick={() => navigate(`/informes/${report.id}/editar`)} className="gap-2">
+                <Pencil className="size-4" />
+                Editar
+              </Button>
+            ) : null}
             <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled={downloadingPdf} className="gap-2">
               {downloadingPdf ? <Spinner className="size-4" /> : <Download className="size-4" />}
               Descargar PDF
