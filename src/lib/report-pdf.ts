@@ -131,7 +131,7 @@ export async function downloadReportPdf(report: Report) {
   const { jsPDF } = await import('jspdf')
   const pdf = new jsPDF({ format: 'letter', unit: 'mm' })
   pdf.setProperties({
-    title: `Informe ${report.id} - ${COMPANY_NAME}`,
+    title: `Informe de ${report.insured_name} - ${COMPANY_NAME}`,
     subject: `Informe de ${report.insured_name}`,
     author: COMPANY_NAME,
     creator: COMPANY_NAME,
@@ -160,12 +160,9 @@ export async function downloadReportPdf(report: Report) {
     pdf.text(COMPANY_TAGLINE, SIDE_MARGIN, 16.3)
 
     pdf.setFont('helvetica', 'bold')
-    pdf.setFontSize(10)
+    pdf.setFontSize(9.5)
     setText(COLORS.white)
-    pdf.text('DETALLE DE INFORME', LETTER_PAGE_WIDTH - SIDE_MARGIN, 7.3, { align: 'right' })
-    pdf.setFont('helvetica', 'normal')
-    pdf.setFontSize(7.5)
-    pdf.text(`ID: ${printableValue(report.id)}`, LETTER_PAGE_WIDTH - SIDE_MARGIN, 12.4, { align: 'right' })
+    pdf.text('Gerente de Cabina: Manuel Barria', LETTER_PAGE_WIDTH - SIDE_MARGIN, 12.4, { align: 'right' })
     y = BODY_TOP
   }
 
@@ -589,7 +586,6 @@ export async function downloadReportPdf(report: Report) {
   ].filter(field => field.value !== null && field.value !== undefined && field.value !== '')
 
   drawGridSection('Detalles del expediente', [
-    { label: 'ID del informe', value: report.id },
     { label: 'Categoría', value: report.report_category },
     { label: 'Creado por', value: report.created_by_name || report.created_by_email || 'Usuario no especificado' },
     { label: 'Correo del creador', value: report.created_by_email },
