@@ -110,8 +110,6 @@ export default function AppSidebar() {
   const { user, signOut } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const navigationMenuRef = React.useRef<HTMLUListElement>(null)
-  const [activeIndicatorTop, setActiveIndicatorTop] = React.useState<number | null>(null)
 
   const rawDisplayName = (user?.user_metadata?.full_name as string) ?? user?.email ?? 'Usuario'
   const displayName = rawDisplayName
@@ -125,37 +123,6 @@ export default function AppSidebar() {
   const [presenceStyles, setPresenceStyles] = React.useState<Record<string, string>>({})
   const [avatarsByEmail, setAvatarsByEmail] = React.useState<Record<string, AvatarData | null>>({})
   const hasReceivedPresenceSnapshotRef = React.useRef(false)
-
-  React.useLayoutEffect(() => {
-    let frameId = 0
-
-    const updateActiveIndicator = () => {
-      const menu = navigationMenuRef.current
-      const activeItem = menu?.querySelector<HTMLElement>('[data-slot="sidebar-menu-button"][data-active="true"]')
-
-      if (!menu || !activeItem) {
-        setActiveIndicatorTop(null)
-        return
-      }
-
-      const menuBounds = menu.getBoundingClientRect()
-      const activeBounds = activeItem.getBoundingClientRect()
-      setActiveIndicatorTop(activeBounds.top - menuBounds.top + activeBounds.height / 2)
-    }
-
-    updateActiveIndicator()
-    frameId = window.requestAnimationFrame(updateActiveIndicator)
-
-    const resizeObserver = new ResizeObserver(updateActiveIndicator)
-    if (navigationMenuRef.current) {
-      resizeObserver.observe(navigationMenuRef.current)
-    }
-
-    return () => {
-      window.cancelAnimationFrame(frameId)
-      resizeObserver.disconnect()
-    }
-  }, [location.pathname, location.search, canViewReportsModule, canViewUsersModule])
 
   const refreshOnlineUsers = React.useCallback(() => {
     if (hasReceivedPresenceSnapshotRef.current) {
@@ -421,7 +388,7 @@ export default function AppSidebar() {
             Principal
           </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu ref={navigationMenuRef} className="relative">
+            <SidebarMenu className="intel-sidebar-nav">
               {navItems.map(({ to, label, icon: Icon }) => {
                 if ((to === '/informes' || to === '/servicios-medicos' || to === '/asistencia-hogar') && !canViewReportsModule) {
                   return null
@@ -437,23 +404,16 @@ export default function AppSidebar() {
                         : location.pathname.startsWith(to)}
                       tooltip={label}
                       onClick={() => navigate(to)}
-                      className="group relative rounded-md px-2.5 py-2.5 text-sm font-medium transition-all duration-200 hover:bg-white/5 hover:text-white data-[active=true]:bg-[#1f63e6]/20 data-[active=true]:text-white data-[active=true]:shadow-none"
+                      className="group relative rounded-xl px-2.5 py-2.5 text-sm font-medium transition-all duration-200 hover:bg-white/5 hover:text-white data-[active=true]:bg-[#1f63e6]/20 data-[active=true]:text-white data-[active=true]:shadow-none"
                     >
-                      <Icon className="size-4 shrink-0 transition-transform duration-200 group-hover:scale-105" />
-                      <span>{label}</span>
+                      <span className="intel-nav-icon flex size-8 shrink-0 items-center justify-center rounded-lg">
+                        <Icon className="size-4 transition-transform duration-200 group-hover:scale-110" />
+                      </span>
+                      <span className="truncate">{label}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 )
               })}
-              <SidebarMenuItem aria-hidden="true" className="pointer-events-none absolute inset-0 z-10">
-                <span
-                  className="sidebar-nav-indicator"
-                  style={{
-                    top: activeIndicatorTop ?? 0,
-                    opacity: activeIndicatorTop === null ? 0 : 1,
-                  }}
-                />
-              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
