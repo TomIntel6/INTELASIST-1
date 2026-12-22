@@ -15,7 +15,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Spinner } from '@/components/ui/spinner'
 import { SERVICE_TYPES, REPORT_STATUSES, MONTHS, REPORT_CATEGORIES, MEDICAL_DOCUMENT_TYPES, AMBULANCE_TYPES, type AmbulanceType, type ReportCategory, type ReportStatus, type Report, createReport, updateReport, loadReportWithUpdates, uploadEvidenceFile, isVideoEvidence } from '@/lib/supabase'
-import { getAuthHeaders, useAuth } from '@/lib/auth'
+import { getAuthHeaders, hasAnyRole, useAuth } from '@/lib/auth'
 import { usePermissions } from '@/lib/permissions-context'
 import { AuditService } from '@/lib/audit-service'
 import type { PermissionKey } from '@/lib/permissions'
@@ -44,8 +44,8 @@ export default function NewReport() {
   const { user } = useAuth()
   const { hasPermission } = usePermissions()
   const canCreateReports = hasPermission(PERMISSIONS.REPORTS.CREATE as PermissionKey)
-  // La edición de informes ya creados queda restringida al permiso de gestión de permisos.
-  const canEditReports = hasPermission(PERMISSIONS.SYSTEM.MANAGE_PERMISSIONS as PermissionKey)
+  const canEditReports = hasAnyRole(user, ['Admin', 'Support', 'Gerente'])
+    && hasPermission(PERMISSIONS.REPORTS.EDIT as PermissionKey)
   const canUploadEvidence = hasPermission(PERMISSIONS.EVIDENCE.UPLOAD as PermissionKey)
   const [saving, setSaving] = React.useState(false)
   const [loadingReport, setLoadingReport] = React.useState(isEditMode)
@@ -510,7 +510,7 @@ const [form, setForm] = React.useState<NewReportForm>({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     
-    // Permisos: crear requiere create_reports; editar requiere manage_permissions.
+    // Permisos: crear requiere create_reports; editar requiere edit_reports y un rol autorizado.
     if (isEditMode) {
       if (!canEditReports) {
         setError('No tienes permisos para editar informes.')

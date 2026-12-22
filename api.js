@@ -561,7 +561,7 @@ async function resolveRequesterRoles(req) {
   return extractRolesFromRow(result.rows[0])
 }
 
-async function requesterHasPermission(req, permissionKey) {
+async function requesterHasPermission(req, permissionKey, fallbackRoles = ['Admin', 'Support']) {
   const requesterEmail = req.authMethod === 'jwt'
     ? String(req.user?.email || '').trim().toLowerCase()
     : ''
@@ -584,7 +584,7 @@ async function requesterHasPermission(req, permissionKey) {
   }
 
   const roles = await resolveRequesterRoles(req)
-  return roles.some(role => ['Admin', 'Support'].includes(role))
+  return roles.some(role => fallbackRoles.includes(role))
 }
 
 async function hashPassword(password) {
@@ -2733,8 +2733,12 @@ app.patch('/reports/:id', async (req, res) => {
       return
     }
 
-    const canManageReports = await requesterHasPermission(req, 'manage_permissions')
-    if (!canManageReports) {
+    const reportEditRoles = ['Admin', 'Support', 'Gerente']
+    const roles = await resolveRequesterRoles(req)
+    const hasAllowedRole = roles.some(role => reportEditRoles.includes(role))
+    const canEditReports = hasAllowedRole
+      && await requesterHasPermission(req, 'edit_reports', reportEditRoles)
+    if (!canEditReports) {
       res.status(403).json({ error: 'No tienes permisos para editar informes.' })
       return
     }
